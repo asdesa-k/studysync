@@ -1,0 +1,19 @@
+# StudySync
+Domain and problem:
+StudySync is a web application for university students to find study partners and organize study groups. It helps students meet classmates and plan study sessions.
+
+Target user:
+University students.
+
+Core user stories:
+1. As a student, I want to create a study group, so that other students can join.
+2. As a student, I want to view available study sessions, so that I can join a group.
+3. As a student, I want to send messages inside a group, so that I can talk with group members.
+
+Main entities and their relationship:
+- Student (application user)
+- StudyGroup
+A student can join many study groups. A study group can have many students (many-to-many).
+
+Frontend approach:
+Rails + Turbo
