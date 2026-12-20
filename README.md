@@ -30,3 +30,8 @@ rails db:create
 rails db:migrate
 rails db:seed
 rails server
+Open browser: http://localhost:3000
+
+## Routes
+- Students index: `/students`
+- Study Groups index: `/study_groups`
