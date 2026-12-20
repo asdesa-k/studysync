@@ -8,3 +8,4 @@
 
   <%= button_to "Destroy this student", @student, method: :delete %>
 </div>
+<p>Groups: <%= @student.study_groups.pluck(:title).join(", ") %></p>

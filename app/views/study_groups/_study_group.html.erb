@@ -3,10 +3,14 @@
     <strong>Title:</strong>
     <%= study_group.title %>
   </p>
-
   <p>
     <strong>Description:</strong>
     <%= study_group.description %>
   </p>
 
+  <p>
+    <%= link_to "Show", study_group %>
+    <%= link_to "Edit", edit_study_group_path(study_group) %>
+    <%= button_to "Destroy", study_group, method: :delete, data: { turbo_confirm: "Are you sure?" } %>
+  </p>
 </div>

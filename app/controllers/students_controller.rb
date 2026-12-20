@@ -1,78 +1,86 @@
 class StudentsController < ApplicationController
   before_action :set_student, only: %i[ show edit update destroy ]
 
-  # GET /students or /students.json
- def index
-  page = params[:page].to_i > 0 ? params[:page].to_i : 1
-  per_page = 5
-  sort_by = params[:sort] || "name"
-  sort_dir = params[:dir] || "asc"
+def index
+  if params[:filter_name].present?
+    @students = Student.where("name LIKE ?", "%#{params[:filter_name]}%")
+  else
+    @students = Student.all
+  end
 
-  scope = Student.includes(:study_groups)
-  scope = scope.where("name ILIKE ?", "%#{params[:filter_name]}%") if params[:filter_name].present?
-  @students = scope.order("#{sort_by} #{sort_dir}").limit(per_page).offset((page - 1) * per_page)
-  @total = scope.count
+  sort_col = %w[name email].include?(params[:sort]) ? params[:sort] : "name"
+  sort_dir = %w[asc desc].include?(params[:dir]) ? params[:dir] : "asc"
+  @students = @students.order("#{sort_col} #{sort_dir}")
+
+  page = params[:page]&.to_i || 1
+  per_page = 5
+  @students = @students.offset((page -1)*per_page).limit(per_page)
 end
 
-  # GET /students/1 or /students/1.json
+
   def show
   end
 
-  # GET /students/new
   def new
     @student = Student.new
   end
 
-  # GET /students/1/edit
   def edit
   end
 
-  # POST /students or /students.json
   def create
     @student = Student.new(student_params)
+    if @student.save
+  flash[:notice] = "Student saved successfully!"
+  respond_to do |format|
+    format.turbo_stream
+    format.html { redirect_to students_path }
+  end
 
-    respond_to do |format|
-      if @student.save
-        format.html { redirect_to @student, notice: "Student was successfully created." }
-        format.json { render :show, status: :created, location: @student }
-      else
-        format.html { render :new, status: :unprocessable_content }
-        format.json { render json: @student.errors, status: :unprocessable_content }
+    else
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace("student_form", partial: "form", locals: { student: @student })
+        end
+        format.html { render :new, status: :unprocessable_entity }
       end
     end
   end
 
-  # PATCH/PUT /students/1 or /students/1.json
   def update
-    respond_to do |format|
-      if @student.update(student_params)
-        format.html { redirect_to @student, notice: "Student was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @student }
-      else
-        format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @student.errors, status: :unprocessable_content }
+    if @student.update(student_params)
+  flash[:notice] = "Student updated successfully!"
+  respond_to do |format|
+    format.turbo_stream
+    format.html { redirect_to students_path }
+  end
+
+    else
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace("student_form", partial: "form", locals: { student: @student })
+        end
+        format.html { render :edit, status: :unprocessable_entity }
       end
     end
   end
 
-  # DELETE /students/1 or /students/1.json
-  def destroy
-    @student.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to students_path, notice: "Student was successfully destroyed.", status: :see_other }
-      format.json { head :no_content }
-    end
+ def destroy
+  @student.destroy
+  flash[:notice] = "Student deleted."
+  respond_to do |format|
+    format.turbo_stream
+    format.html { redirect_to students_path }
   end
+end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_student
-      @student = Student.find(params[:id])
-    end
 
-    # Only allow a list of trusted parameters through.
-    def student_params
-      params.require(:student).permit(:name, :email)
-    end
+  def set_student
+    @student = Student.find(params[:id])
+  end
+
+ def student_params
+  params.require(:student).permit(:name, :email, study_group_ids: [])
+end
 end

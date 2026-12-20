@@ -1,24 +1,31 @@
-<%= form_with(model: student) do |form| %>
-  <% if student.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(student.errors.count, "error") %> prohibited this student from being saved:</h2>
+<% if @student.errors.any? %>
+  <div style="color:red">
+    <% @student.errors.each do |error| %>
+      <p><%= error.full_message %></p>
+    <% end %>
+  </div>
+<% end %>
 
-      <ul>
-        <% student.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
+<%= form_with model: @student do |form| %>
   <div>
-    <%= form.label :name, style: "display: block" %>
+    <%= form.label :name %>
     <%= form.text_field :name %>
+    <% if @student.errors[:name].any? %>
+      <span style="color:red"><%= @student.errors[:name].join(", ") %></span>
+    <% end %>
   </div>
 
   <div>
-    <%= form.label :email, style: "display: block" %>
+    <%= form.label :email %>
     <%= form.text_field :email %>
+    <% if @student.errors[:email].any? %>
+      <span style="color:red"><%= @student.errors[:email].join(", ") %></span>
+    <% end %>
+  </div>
+
+  <div>
+    <%= form.label :study_group_ids, "Groups" %>
+    <%= form.collection_check_boxes :study_group_ids, StudyGroup.all, :id, :title %>
   </div>
 
   <div>

@@ -1,78 +1,87 @@
 class StudyGroupsController < ApplicationController
-  before_action :set_study_group, only: %i[ show edit update destroy ]
+  before_action :set_study_group, :only => [:show, :edit, :update, :destroy]
 
-  # GET /study_groups or /study_groups.json
 def index
-  page = params[:page].to_i > 0 ? params[:page].to_i : 1
-  per_page = 5
-  sort_by = params[:sort] || "title"
-  sort_dir = params[:dir] || "asc"
+  if params[:filter_title].present?
+    @study_groups = StudyGroup.where("title LIKE ?","%#{params[:filter_title]}%")
+  else
+    @study_groups = StudyGroup.all
+  end
 
-  scope = StudyGroup.includes(:students)
-  scope = scope.where("title ILIKE ?", "%#{params[:filter_title]}%") if params[:filter_title].present?
-  @study_groups = scope.order("#{sort_by} #{sort_dir}").limit(per_page).offset((page - 1) * per_page)
-  @total = scope.count
+  sort_col = %w[title].include?(params[:sort]) ? params[:sort] : "title"
+  sort_dir = %w[asc desc].include?(params[:dir]) ? params[:dir] : "asc"
+  @study_groups = @study_groups.order("#{sort_col} #{sort_dir}")
+
+  page = params[:page]&.to_i ||1
+  per_page =5
+  @study_groups = @study_groups.offset((page-1)*per_page).limit(per_page)
 end
 
-  # GET /study_groups/1 or /study_groups/1.json
+
   def show
   end
 
-  # GET /study_groups/new
   def new
     @study_group = StudyGroup.new
   end
 
-  # GET /study_groups/1/edit
+  def create
+    @study_group = StudyGroup.new(study_group_params)
+   if @study_group.save
+  flash[:notice] = "Group saved successfully!"
+  respond_to do |format|
+    format.turbo_stream
+    format.html { redirect_to study_groups_path }
+  end
+
+    else
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace("group_form", partial: "form", locals: { study_group: @study_group })
+        end
+        format.html { render :new, status: :unprocessable_entity }
+      end
+    end
+  end
+
   def edit
   end
 
-  # POST /study_groups or /study_groups.json
-  def create
-    @study_group = StudyGroup.new(study_group_params)
-
-    respond_to do |format|
-      if @study_group.save
-        format.html { redirect_to @study_group, notice: "Study group was successfully created." }
-        format.json { render :show, status: :created, location: @study_group }
-      else
-        format.html { render :new, status: :unprocessable_content }
-        format.json { render json: @study_group.errors, status: :unprocessable_content }
-      end
-    end
-  end
-
-  # PATCH/PUT /study_groups/1 or /study_groups/1.json
   def update
-    respond_to do |format|
-      if @study_group.update(study_group_params)
-        format.html { redirect_to @study_group, notice: "Study group was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @study_group }
-      else
-        format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @study_group.errors, status: :unprocessable_content }
+   if @study_group.update(study_group_params)
+  flash[:notice] = "Group updated successfully!"
+  respond_to do |format|
+    format.turbo_stream
+    format.html { redirect_to study_groups_path }
+  end
+
+    else
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace("group_form", partial: "form", locals: { study_group: @study_group })
+        end
+        format.html { render :edit, status: :unprocessable_entity }
       end
     end
   end
 
-  # DELETE /study_groups/1 or /study_groups/1.json
-  def destroy
-    @study_group.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to study_groups_path, notice: "Study group was successfully destroyed.", status: :see_other }
-      format.json { head :no_content }
-    end
+ def destroy
+  @study_group.destroy
+  flash[:notice] = "Group deleted."
+  respond_to do |format|
+    format.turbo_stream
+    format.html { redirect_to study_groups_path }
   end
+end
+
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_study_group
-      @study_group = StudyGroup.find(params[:id])
-    end
 
-    # Only allow a list of trusted parameters through.
-    def study_group_params
-      params.require(:study_group).permit(:title, :description)
-    end
+  def set_study_group
+    @study_group = StudyGroup.find(params[:id])
+  end
+
+  def study_group_params
+    params.require(:study_group).permit(:title, :description, student_ids: [])
+  end
 end

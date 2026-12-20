@@ -1,43 +1,26 @@
 require "application_system_test_case"
 
 class StudyGroupsTest < ApplicationSystemTestCase
-  setup do
-    @study_group = study_groups(:one)
-  end
+  test "create, view and delete a study group" do
+    visit study_groups_path
 
-  test "visiting the index" do
-    visit study_groups_url
-    assert_selector "h1", text: "Study groups"
-  end
+    click_on "New group"
 
-  test "should create study group" do
-    visit study_groups_url
-    click_on "New study group"
-
-    fill_in "Description", with: @study_group.description
-    fill_in "Title", with: @study_group.title
+    fill_in "Title", with: "Test Demo Group"
+    fill_in "Description", with: "For system test"
     click_on "Create Study group"
 
-    assert_text "Study group was successfully created"
-    click_on "Back"
-  end
+    assert_text "Group saved successfully!"
+    assert_text "Test Demo Group"
 
-  test "should update Study group" do
-    visit study_group_url(@study_group)
-    click_on "Edit this study group", match: :first
+    click_on "Show", match: :first
+    assert_text "Test Demo Group"
 
-    fill_in "Description", with: @study_group.description
-    fill_in "Title", with: @study_group.title
-    click_on "Update Study group"
+    page.accept_confirm do
+      click_on "Destroy", match: :first
+    end
 
-    assert_text "Study group was successfully updated"
-    click_on "Back"
-  end
-
-  test "should destroy Study group" do
-    visit study_group_url(@study_group)
-    click_on "Destroy this study group", match: :first
-
-    assert_text "Study group was successfully destroyed"
+    assert_text "Group deleted."
+    assert_no_text "Test Demo Group"
   end
 end

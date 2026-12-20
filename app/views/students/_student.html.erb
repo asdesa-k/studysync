@@ -3,10 +3,14 @@
     <strong>Name:</strong>
     <%= student.name %>
   </p>
-
   <p>
     <strong>Email:</strong>
     <%= student.email %>
   </p>
 
+  <p>
+    <%= link_to "Show", student %>
+    <%= link_to "Edit", edit_student_path(student) %>
+    <%= button_to "Destroy", student, method: :delete, data: { turbo_confirm: "Are you sure?" } %>
+  </p>
 </div>

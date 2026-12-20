@@ -1,24 +1,31 @@
-<%= form_with(model: study_group) do |form| %>
-  <% if study_group.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(study_group.errors.count, "error") %> prohibited this study_group from being saved:</h2>
+<% if @study_group.errors.any? %>
+  <div style="color:red">
+    <% @study_group.errors.each do |error| %>
+      <p><%= error.full_message %></p>
+    <% end %>
+  </div>
+<% end %>
 
-      <ul>
-        <% study_group.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
+<%= form_with model: @study_group do |form| %>
   <div>
-    <%= form.label :title, style: "display: block" %>
+    <%= form.label :title %>
     <%= form.text_field :title %>
+    <% if @study_group.errors[:title].any? %>
+      <span style="color:red"><%= @study_group.errors[:title].join(", ") %></span>
+    <% end %>
   </div>
 
   <div>
-    <%= form.label :description, style: "display: block" %>
+    <%= form.label :description %>
     <%= form.text_area :description %>
+    <% if @study_group.errors[:description].any? %>
+      <span style="color:red"><%= @study_group.errors[:description].join(", ") %></span>
+    <% end %>
+  </div>
+
+  <div>
+    <%= form.label :student_ids, "Students" %>
+    <%= form.collection_check_boxes :student_ids, Student.all, :id, :name %>
   </div>
 
   <div>

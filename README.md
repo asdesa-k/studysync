@@ -33,3 +33,23 @@ rails s
 ## Routes
 - GET /students
 - GET /study_groups
+# Student & Study Group Rails Turbo Application
+Course project for Tasks 5–7.
+This app implements students and study groups with many‑to‑many relationship.
+
+## Features
+- Full CRUD operations for Students and Study Groups
+- Many‑to‑many association: students can join multiple groups
+- List pages: filtering, sorting and server‑side pagination
+- Turbo Stream for partial updates (no full page reloads)
+- Server‑side validation
+- Flash notifications after create / update / delete
+- Confirm dialog before deletion
+- Empty state messages when no records exist
+
+## How to run
+```bash
+bundle install
+rails db:create
+rails db:migrate
+rails server
