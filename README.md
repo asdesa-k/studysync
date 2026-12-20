@@ -17,3 +17,19 @@ A student can join many study groups. A study group can have many students (many
 
 Frontend approach:
 Rails + Turbo
+## Features implemented
+- Full CRUD operations for students and study groups
+- Filter records by name / title
+- Sorting
+- Pagination
+- Eager loading to avoid N+1 query problem
+
+## How to run the project
+```
+bundle install
+rails db:migrate
+rails s
+```
+## Routes
+- GET /students
+- GET /study_groups

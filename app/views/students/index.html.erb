@@ -1,0 +1,32 @@
+<p style="color: green"><%= notice %></p>
+<%= form_tag students_path, method: :get do %>
+  <%= text_field_tag :filter_name, params[:filter_name], placeholder: "Filter by name" %>
+  <%= submit_tag "Filter" %>
+<% end %>
+
+<p>
+  Sort:
+  <%= link_to "Name", students_path(sort: "name", dir: params[:dir] == "asc" ? "desc" : "asc", filter_name: params[:filter_name], page: params[:page]) %> |
+  <%= link_to "Email", students_path(sort: "email", dir: params[:dir] == "asc" ? "desc" : "asc", filter_name: params[:filter_name], page: params[:page]) %>
+</p>
+<h1>Students</h1>
+
+<div id="students">
+  <% @students.each do |student| %>
+    <%= render student %>
+    <p>
+      <%= link_to "Show this student", student %>
+    </p>
+  <% end %>
+</div>
+<% total_pages = (@total + 4) / 5 %>
+<p>
+  <% if params[:page].to_i > 1 %>
+    <%= link_to "Prev", students_path(page: params[:page].to_i - 1, sort: params[:sort], dir: params[:dir], filter_name: params[:filter_name]) %>
+  <% end %>
+  Page <%= [params[:page].to_i, 1].max %> of <%= total_pages %>
+  <% if params[:page].to_i < total_pages %>
+    <%= link_to "Next", students_path(page: params[:page].to_i + 1, sort: params[:sort], dir: params[:dir], filter_name: params[:filter_name]) %>
+  <% end %>
+</p>
+<%= link_to "New student", new_student_path %>

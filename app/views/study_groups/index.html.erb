@@ -1,0 +1,33 @@
+<p style="color: green"><%= notice %></p>
+<%= form_tag study_groups_path, method: :get do %>
+  <%= text_field_tag :filter_title, params[:filter_title], placeholder: "Filter by title" %>
+  <%= submit_tag "Filter" %>
+<% end %>
+
+<p>
+  Sort:
+  <%= link_to "Title", study_groups_path(sort: "title", dir: params[:dir] == "asc" ? "desc" : "asc", filter_title: params[:filter_title], page: params[:page]) %>
+</p>
+
+<h1>Study groups</h1>
+
+<div id="study_groups">
+  <% @study_groups.each do |study_group| %>
+    <%= render study_group %>
+    <p>
+      <%= link_to "Show this study group", study_group %>
+    </p>
+  <% end %>
+</div>
+<% total_pages = (@total + 4) / 5 %>
+<p>
+  <% if params[:page].to_i > 1 %>
+    <%= link_to "Prev", study_groups_path(page: params[:page].to_i - 1, sort: params[:sort], dir: params[:dir], filter_title: params[:filter_title]) %>
+  <% end %>
+  Page <%= [params[:page].to_i, 1].max %> of <%= total_pages %>
+  <% if params[:page].to_i < total_pages %>
+    <%= link_to "Next", study_groups_path(page: params[:page].to_i + 1, sort: params[:sort], dir: params[:dir], filter_title: params[:filter_title]) %>
+  <% end %>
+</p>
+
+<%= link_to "New study group", new_study_group_path %>
